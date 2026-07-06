@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+target/
+node_modules/
+dist/
+.idea/
+.vscode/
+.DS_Store
+*.log
+k8s/secrets.yml
+*.pem
+*-key.json
+*.tsbuildinfo
