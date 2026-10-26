@@ -15,6 +15,27 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ConnectionsService {
 
+    /** Everyone else, with their relationship to the current user (connected people included). */
+    public List<com.codingshuttle.linkedInProject.ConnectionsService.dto.PersonStatusDto> discoverPeople() {
+        Long me = AuthContextHolder.getCurrentUserId();
+        java.util.Set<Long> connected = new java.util.HashSet<>();
+        personRepository.getFirstDegreeConnections(me).forEach(p -> connected.add(p.getUserId()));
+        java.util.Set<Long> incoming = new java.util.HashSet<>();
+        personRepository.getIncomingRequests(me).forEach(p -> incoming.add(p.getUserId()));
+        java.util.Set<Long> outgoing = new java.util.HashSet<>();
+        personRepository.getOutgoingRequests(me).forEach(p -> outgoing.add(p.getUserId()));
+        return personRepository.findAllExcept(me).stream()
+                .map(p -> new com.codingshuttle.linkedInProject.ConnectionsService.dto.PersonStatusDto(
+                        p.getUserId(), p.getName(),
+                        connected.contains(p.getUserId()) ? "CONNECTED"
+                                : incoming.contains(p.getUserId()) ? "INCOMING"
+                                : outgoing.contains(p.getUserId()) ? "OUTGOING" : "NONE"))
+                .toList();
+    }
+
+    public List<Person> getIncomingRequests() {
+        return personRepository.getIncomingRequests(AuthContextHolder.getCurrentUserId());
+    }
 
     private final PersonRepository personRepository;
 

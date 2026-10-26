@@ -23,6 +23,16 @@ public class ConnectionsController {
         return ResponseEntity.ok(personList);
     }
 
+    @GetMapping("/discover")
+    public ResponseEntity<List<com.codingshuttle.linkedInProject.ConnectionsService.dto.PersonStatusDto>> discover() {
+        return ResponseEntity.ok(connectionsService.discoverPeople());
+    }
+
+    @GetMapping("/requests/incoming")
+    public ResponseEntity<List<Person>> incomingRequests() {
+        return ResponseEntity.ok(connectionsService.getIncomingRequests());
+    }
+
     @PostMapping("/request/{userId}")
     public ResponseEntity<Void> sendConnectionRequest(@PathVariable Long userId) {
         connectionsService.sendConnectionRequest(userId);

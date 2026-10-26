@@ -11,6 +11,14 @@ public interface PersonRepository extends Neo4jRepository<Person, Long> {
 
     Optional<Person> findByUserId(Long userId);
 
+    @Query("MATCH (p:Person) WHERE p.userId <> $userId RETURN p")
+    List<Person> findAllExcept(Long userId);
+
+    @Query("MATCH (p:Person)-[:REQUESTED_TO]->(me:Person) WHERE me.userId = $userId RETURN p")
+    List<Person> getIncomingRequests(Long userId);
+
+    @Query("MATCH (me:Person)-[:REQUESTED_TO]->(p:Person) WHERE me.userId = $userId RETURN p")
+    List<Person> getOutgoingRequests(Long userId);
 
     @Query("match (personA:Person) -[:CONNECTED_TO]- (personB:Person) " +
             "where personA.userId = $userId " +
