@@ -23,6 +23,8 @@ public class Notification {
     private Long userId;
     private String message;
 
+    private Boolean seen;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 }
