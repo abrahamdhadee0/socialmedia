@@ -33,3 +33,8 @@ spring:
           filters:
             - StripPrefix=2
             - name: AuthenticationFilter
+
+
+# Local dev: register by IP so the gateway does not try to resolve the Windows mshome.net hostname
+eureka.instance.prefer-ip-address: true
+eureka.instance.ip-address: 127.0.0.1

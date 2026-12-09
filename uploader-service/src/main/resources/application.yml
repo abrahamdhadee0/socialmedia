@@ -9,3 +9,7 @@ cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME:}
   api-key: ${CLOUDINARY_API_KEY:}
   api-secret: ${CLOUDINARY_API_SECRET:}
+
+# Local dev: register by IP so the gateway does not try to resolve the Windows mshome.net hostname
+eureka.instance.prefer-ip-address: true
+eureka.instance.ip-address: 127.0.0.1
