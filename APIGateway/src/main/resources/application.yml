@@ -10,6 +10,12 @@ spring:
   application.name: api-gateway
   cloud:
     gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+            allowedMethods: "*"
+            allowedHeaders: "*"
       routes:
         - id: user-service
           uri: ${USER_SERVICE_URI:lb://USER-SERVICE}
@@ -34,6 +40,21 @@ spring:
             - StripPrefix=2
             - name: AuthenticationFilter
 
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URI:lb://NOTIFICATION-SERVICE}
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - StripPrefix=2
+            - name: AuthenticationFilter
+
+        - id: uploader-service
+          uri: ${UPLOADER_SERVICE_URI:lb://UPLOADER-SERVICE}
+          predicates:
+            - Path=/api/v1/uploads/**
+          filters:
+            - StripPrefix=2
+            - name: AuthenticationFilter
 
 # Local dev: register by IP so the gateway does not try to resolve the Windows mshome.net hostname
 eureka.instance.prefer-ip-address: true
