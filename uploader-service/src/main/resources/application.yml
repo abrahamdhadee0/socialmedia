@@ -13,3 +13,7 @@ cloudinary:
 # Local dev: register by IP so the gateway does not try to resolve the Windows mshome.net hostname
 eureka.instance.prefer-ip-address: true
 eureka.instance.ip-address: 127.0.0.1
+
+# Allow image uploads up to 10MB (Spring default is 1MB)
+spring.servlet.multipart.max-file-size: 10MB
+spring.servlet.multipart.max-request-size: 10MB
