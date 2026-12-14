@@ -1,0 +1,7 @@
+# Render / any host without a Eureka server: SPRING_PROFILES_ACTIVE=render
+# Routes use the *_SERVICE_URI env vars (user, posts, connections, notifications, uploads); Eureka is fully disabled.
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false

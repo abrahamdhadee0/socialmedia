@@ -1,4 +1,4 @@
-server.port: 8080
+server.port: ${PORT:8080}
 eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 jwt.secretKey: ${JWT_SECRET_KEY}
 logging:
@@ -41,7 +41,7 @@ spring:
             - name: AuthenticationFilter
 
         - id: notification-service
-          uri: ${NOTIFICATION_SERVICE_URI:lb://NOTIFICATION-SERVICE}
+          uri: ${NOTIFICATIONS_SERVICE_URI:${NOTIFICATION_SERVICE_URI:lb://NOTIFICATION-SERVICE}}
           predicates:
             - Path=/api/v1/notifications/**
           filters:
@@ -49,7 +49,7 @@ spring:
             - name: AuthenticationFilter
 
         - id: uploader-service
-          uri: ${UPLOADER_SERVICE_URI:lb://UPLOADER-SERVICE}
+          uri: ${UPLOADS_SERVICE_URI:${UPLOADER_SERVICE_URI:lb://UPLOADER-SERVICE}}
           predicates:
             - Path=/api/v1/uploads/**
           filters:
