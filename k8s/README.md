@@ -8,8 +8,12 @@ In Harness, use that repo as the artifact source and set the tag per service (or
 Build and push one (example):
 `docker build -t abrahamdhadee07/socialmed:user-service userService; docker push abrahamdhadee07/socialmed:user-service`
 
+> Everything in this folder is rendered by Harness. Keep templates, placeholder Secrets and real credentials out of it.
+
 ## Apply order
-1. `app-secrets` (see `secrets.example.yml` - create it out-of-band, never commit values)
+0. `00-namespace.yaml` creates the `socialmedia` namespace (Harness applies Namespaces first)
+1. `app-secrets` in that namespace - NOT part of this folder, so Harness never deploys placeholder values. Template: `deploy/app-secrets.example.yml`; create the real one before deploying:
+   `kubectl create namespace socialmedia` (if it does not exist yet), then `kubectl -n socialmedia create secret generic app-secrets --from-literal=...`
 2. Infra: `postgres.yml`, `kafka.yml`
 3. `discover-server.yml`
 4. Core: `user-service.yml`, `posts-service.yml`, `connections-service.yml`, `notification-service.yml`, `uploader-service.yml`

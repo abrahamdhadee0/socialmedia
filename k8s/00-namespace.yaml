@@ -1,0 +1,5 @@
+# Applied first (Harness sorts Namespace ahead of namespaced resources). Idempotent if the namespace already exists.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: socialmedia
