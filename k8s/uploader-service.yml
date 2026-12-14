@@ -1,8 +1,12 @@
+# Image: abrahamdhadee07/socialmed:uploader-service (single Docker Hub repo, one tag per service). Build/push from this service's Dockerfile.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: uploader-service
+  labels:
+    app: uploader-service
 spec:
+  replicas: 1
   selector:
     matchLabels:
       app: uploader-service
@@ -12,38 +16,55 @@ spec:
         app: uploader-service
     spec:
       containers:
-      - name: uploader-service
-        image: YOUR_DOCKERHUB_USER/linkedin-app-uploader-service
-        resources:
-          limits:
-            memory: "400Mi"
-            cpu: "200m"
-          requests:
-            memory: "200Mi"
-            cpu: "100m"
-        env:
+        - name: uploader-service
+          image: abrahamdhadee07/socialmed:uploader-service
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9050
+          env:
           - name: SPRING_PROFILES_ACTIVE
             value: k8s
+          - name: POD_IP
+            valueFrom:
+              fieldRef:
+                fieldPath: status.podIP
           - name: CLOUDINARY_CLOUD_NAME
             valueFrom:
               secretKeyRef:
                 name: app-secrets
-                key: cloudinary-cloud-name
+                key: CLOUDINARY_CLOUD_NAME
           - name: CLOUDINARY_API_KEY
             valueFrom:
               secretKeyRef:
                 name: app-secrets
-                key: cloudinary-api-key
+                key: CLOUDINARY_API_KEY
           - name: CLOUDINARY_API_SECRET
             valueFrom:
               secretKeyRef:
                 name: app-secrets
-                key: cloudinary-api-secret
-        ports:
-        - containerPort: 9050
-
+                key: CLOUDINARY_API_SECRET
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 640Mi
+          startupProbe:
+            tcpSocket:
+              port: 9050
+            periodSeconds: 10
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: 9050
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 9050
+            periodSeconds: 20
+            failureThreshold: 6
 ---
-
 apiVersion: v1
 kind: Service
 metadata:
@@ -52,5 +73,5 @@ spec:
   selector:
     app: uploader-service
   ports:
-  - port: 80
-    targetPort: 9050
+    - port: 9050
+      targetPort: 9050

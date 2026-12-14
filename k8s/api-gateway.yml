@@ -1,8 +1,12 @@
+# Image: abrahamdhadee07/socialmed:api-gateway (single Docker Hub repo, one tag per service). Build/push from this service's Dockerfile.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: api-gateway
+  labels:
+    app: api-gateway
 spec:
+  replicas: 1
   selector:
     matchLabels:
       app: api-gateway
@@ -12,33 +16,48 @@ spec:
         app: api-gateway
     spec:
       containers:
-      - name: api-gateway
-        image: YOUR_DOCKERHUB_USER/linkedin-app-api-gateway
-        resources:
-          limits:
-              memory: "500Mi"
-              cpu: "200m"
-          requests:
-            memory: "100Mi"
-            cpu: "100m"
-        ports:
-        - containerPort: 8080
-        env:
-        - name: SPRING_PROFILES_ACTIVE
-          value: k8s  
-        - name: JWT_SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              name: app-secrets
-              key: jwt-secret
-        readinessProbe:
-          httpGet:
-            path: /actuator/health
-            port: 8080
-          initialDelaySeconds: 300
-          periodSeconds: 20
-          timeoutSeconds: 20
-
+        - name: api-gateway
+          image: abrahamdhadee07/socialmed:api-gateway
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+          - name: SPRING_PROFILES_ACTIVE
+            value: k8s
+          - name: POD_IP
+            valueFrom:
+              fieldRef:
+                fieldPath: status.podIP
+          - name: CORS_ALLOWED_ORIGINS
+            # The browser normally reaches the API same-origin through the frontend's nginx proxy.
+            # Add the frontend LoadBalancer origin here once it has an address (comma separated).
+            value: "http://localhost:5173,http://localhost:3000,http://FRONTEND_LB_ADDRESS"
+          - name: JWT_SECRET_KEY
+            valueFrom:
+              secretKeyRef:
+                name: app-secrets
+                key: JWT_SECRET_KEY
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 20
+            failureThreshold: 6
 ---
 apiVersion: v1
 kind: Service
@@ -48,6 +67,5 @@ spec:
   selector:
     app: api-gateway
   ports:
-  - port: 80
-    targetPort: 8080
-
+    - port: 8080
+      targetPort: 8080

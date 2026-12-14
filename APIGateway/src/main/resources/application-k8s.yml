@@ -1,12 +1,17 @@
-eureka.client:
-  register-with-eureka: false
-  fetch-registry: false
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discover-server:8761/eureka
+  instance:
+    prefer-ip-address: true
+    ip-address: ${POD_IP}
 
-USER_SERVICE_URI: http://user-service
-POSTS_SERVICE_URI: http://posts-service
-CONNECTIONS_SERVICE_URI: http://connections-service
-NOTIFICATION_SERVICE_URI: http://notification-service
-UPLOADER_SERVICE_URI: http://uploader-service
+# Route straight to the Kubernetes Services (Eureka is still used for registration / dashboard)
+USER_SERVICE_URI: http://user-service:9020
+POSTS_SERVICE_URI: http://posts-service:9010
+CONNECTIONS_SERVICE_URI: http://connections-service:9030
+NOTIFICATION_SERVICE_URI: http://notification-service:9040
+UPLOADER_SERVICE_URI: http://uploader-service:9050
 
 management:
   endpoints:

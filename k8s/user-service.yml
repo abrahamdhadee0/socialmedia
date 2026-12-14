@@ -1,8 +1,12 @@
+# Image: abrahamdhadee07/socialmed:user-service (single Docker Hub repo, one tag per service). Build/push from this service's Dockerfile.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: user-service
+  labels:
+    app: user-service
 spec:
+  replicas: 1
   selector:
     matchLabels:
       app: user-service
@@ -12,42 +16,50 @@ spec:
         app: user-service
     spec:
       containers:
-      - name: user-service
-        image: YOUR_DOCKERHUB_USER/linkedin-app-user-service
-        resources:
-          limits:
-            memory: "400Mi"
-            cpu: "200m"
-          requests:
-            memory: "200Mi"
-            cpu: "100m"
-        env:
+        - name: user-service
+          image: abrahamdhadee07/socialmed:user-service
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9020
+          env:
           - name: SPRING_PROFILES_ACTIVE
             value: k8s
+          - name: POD_IP
+            valueFrom:
+              fieldRef:
+                fieldPath: status.podIP
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: app-secrets
+                key: DB_PASSWORD
           - name: JWT_SECRET_KEY
             valueFrom:
               secretKeyRef:
                 name: app-secrets
-                key: jwt-secret
-          - name: DB_USERNAME
-            valueFrom:
-              secretKeyRef:
-                name: db-credentials
-                key: postgres-user
-          - name: DB_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: db-credentials
-                key: postgres-password
-          - name: DB_SERVER
-            value: user-db
-          - name: DB_NAME
-            value: userDB
-        ports:
-        - containerPort: 9020
-
+                key: JWT_SECRET_KEY
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 640Mi
+          startupProbe:
+            tcpSocket:
+              port: 9020
+            periodSeconds: 10
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: 9020
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 9020
+            periodSeconds: 20
+            failureThreshold: 6
 ---
-
 apiVersion: v1
 kind: Service
 metadata:
@@ -56,5 +68,5 @@ spec:
   selector:
     app: user-service
   ports:
-  - port: 80
-    targetPort: 9020
+    - port: 9020
+      targetPort: 9020
