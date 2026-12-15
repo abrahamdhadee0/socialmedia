@@ -1,14 +1,13 @@
 # Kubernetes deployment
 
-Images: one per folder, built from its `Dockerfile` and pushed to the single Docker Hub repo `abrahamdhadee07/socialmed`,
-one tag per service (`discover-server`, `api-gateway`, `user-service`, `posts-service`, `connections-service`,
-`notification-service`, `uploader-service`, `frontend`). Every Deployment pulls `abrahamdhadee07/socialmed:<service-name>`.
-In Harness, use that repo as the artifact source and set the tag per service (or override `image:` with `<+artifact.image>`).
+Images: one per folder, built from its `Dockerfile` (build context = that folder) and pushed to the single Docker Hub repo
+`abrahamdhadee07/socialmed`. The Harness CI stage tags each image `<service-name>-<+pipeline.sequenceId>`
+(e.g. `posts-service-3`), and every Deployment pulls the same tag via the `<+pipeline.sequenceId>` expression, so build and deploy
+of one pipeline run always agree. Services: `discover-server`, `api-gateway`, `user-service`, `posts-service`, `connections-service`,
+`notification-service`, `uploader-service`, `frontend`.
 
-Build and push one (example):
-`docker build -t abrahamdhadee07/socialmed:user-service userService; docker push abrahamdhadee07/socialmed:user-service`
-
-> Everything in this folder is rendered by Harness. Keep templates, placeholder Secrets and real credentials out of it.
+Local build/push example (tag by hand, then replace the expression in the manifest):
+`docker build -t abrahamdhadee07/socialmed:user-service-1 userService; docker push abrahamdhadee07/socialmed:user-service-1`
 
 ## Apply order
 0. `00-namespace.yaml` creates the `socialmedia` namespace (Harness applies Namespaces first)

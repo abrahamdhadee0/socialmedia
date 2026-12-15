@@ -1,4 +1,4 @@
-# Image: abrahamdhadee07/socialmed:user-service (single Docker Hub repo, one tag per service). Build/push from this service's Dockerfile.
+# Image: abrahamdhadee07/socialmed:user-service-<+pipeline.sequenceId> - the tag the Harness CI stage pushes for this service (same pipeline run).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: user-service
-          image: abrahamdhadee07/socialmed:user-service
+          image: abrahamdhadee07/socialmed:user-service-<+pipeline.sequenceId>
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9020
